@@ -1,6 +1,7 @@
 'use client'
 
 import { useState } from 'react'
+import { DragDropContext, Droppable, Draggable, DropResult } from '@hello-pangea/dnd'
 import Topbar from '@/components/Topbar'
 import Sidebar from '@/components/Sidebar'
 import StatCard from '@/components/StatCard'
@@ -23,6 +24,20 @@ export default function PipelinePage() {
 
   const totalValue = leads.filter(l => l.stage !== 'Lost').reduce((s, l) => s + l.value, 0)
   const avgScore = (leads.reduce((s, l) => s + l.ai_score, 0) / leads.length).toFixed(1)
+
+  function onDragEnd(result: DropResult) {
+    const { source, destination, draggableId } = result
+    if (!destination) return
+    if (source.droppableId === destination.droppableId) return
+
+    setLeads(prev =>
+      prev.map(lead =>
+        String(lead.id) === draggableId
+          ? { ...lead, stage: destination.droppableId as Lead['stage'] }
+          : lead
+      )
+    )
+  }
 
   return (
     <>
@@ -54,30 +69,57 @@ export default function PipelinePage() {
           </div>
 
           {/* Kanban */}
-          <div className="grid grid-cols-4 gap-3 mb-8">
-            {STAGES.map(stage => {
-              const stageLeads = leads.filter(l => l.stage === stage.key)
-              return (
-                <div key={stage.key} className="bg-[#111111] border border-[#2a2a2a] rounded-lg p-3.5">
-                  <div className="flex items-center justify-between mb-3">
-                    <span className={`mono text-[11px] font-bold tracking-[0.1em] uppercase ${stage.color}`}>
-                      {stage.key}
-                    </span>
-                    <span className="bg-[#1f1f1f] text-[#888] text-[10px] px-2 py-0.5 rounded-full mono">
-                      {stageLeads.length}
-                    </span>
-                  </div>
-                  <div className={`h-0.5 rounded-full ${stage.bar} mb-3.5`} />
-                  {stageLeads.map(lead => (
-                    <LeadCard key={lead.id} lead={lead} />
-                  ))}
-                  {stageLeads.length === 0 && (
-                    <div className="text-[11px] text-[#555] mono text-center py-4">Empty</div>
-                  )}
-                </div>
-              )
-            })}
-          </div>
+          <DragDropContext onDragEnd={onDragEnd}>
+            <div className="grid grid-cols-4 gap-3 mb-8">
+              {STAGES.map(stage => {
+                const stageLeads = leads.filter(l => l.stage === stage.key)
+                return (
+                  <Droppable droppableId={stage.key} key={stage.key}>
+                    {(provided, snapshot) => (
+                      <div
+                        ref={provided.innerRef}
+                        {...provided.droppableProps}
+                        className={`bg-[#111111] border rounded-lg p-3.5 transition-colors ${
+                          snapshot.isDraggingOver ? 'border-[#444]' : 'border-[#2a2a2a]'
+                        }`}
+                      >
+                        <div className="flex items-center justify-between mb-3">
+                          <span className={`mono text-[11px] font-bold tracking-[0.1em] uppercase ${stage.color}`}>
+                            {stage.key}
+                          </span>
+                          <span className="bg-[#1f1f1f] text-[#888] text-[10px] px-2 py-0.5 rounded-full mono">
+                            {stageLeads.length}
+                          </span>
+                        </div>
+                        <div className={`h-0.5 rounded-full ${stage.bar} mb-3.5`} />
+                        {stageLeads.map((lead, index) => (
+                          <Draggable key={lead.id} draggableId={String(lead.id)} index={index}>
+                            {(provided, snapshot) => (
+                              <div
+                                ref={provided.innerRef}
+                                {...provided.draggableProps}
+                                {...provided.dragHandleProps}
+                                style={{
+                                  ...provided.draggableProps.style,
+                                  opacity: snapshot.isDragging ? 0.85 : 1,
+                                }}
+                              >
+                                <LeadCard lead={lead} />
+                              </div>
+                            )}
+                          </Draggable>
+                        ))}
+                        {provided.placeholder}
+                        {stageLeads.length === 0 && (
+                          <div className="text-[11px] text-[#555] mono text-center py-4">Empty</div>
+                        )}
+                      </div>
+                    )}
+                  </Droppable>
+                )
+              })}
+            </div>
+          </DragDropContext>
 
           {/* Bottom split */}
           <div className="grid grid-cols-[1fr_340px] gap-4">
