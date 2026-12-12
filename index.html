@@ -1,0 +1,822 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Spectre CRM</title>
+<link href="https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&family=Syne:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+  *{margin:0;padding:0;box-sizing:border-box}
+  :root{
+    --bg:#0a0a0a;--surface:#111111;--surface2:#181818;--surface3:#1f1f1f;
+    --border:#2a2a2a;--border2:#333;
+    --text:#f0f0f0;--text2:#888;--text3:#555;
+    --accent:#e8ff47;--accent2:#b8cc2a;
+    --blue:#4a9eff;--green:#47ff8a;--amber:#ffb347;--red:#ff4757;--purple:#a855f7;
+    --mono:'Space Mono',monospace;--sans:'Syne',sans-serif;
+  }
+  body{background:var(--bg);color:var(--text);font-family:var(--sans);min-height:100vh;overflow-x:hidden}
+  
+  /* TOP BAR */
+  .topbar{display:flex;align-items:center;justify-content:space-between;padding:14px 24px;border-bottom:1px solid var(--border);background:var(--surface)}
+  .logo{display:flex;align-items:center;gap:10px}
+  .logo-mark{width:28px;height:28px;background:var(--accent);border-radius:4px;display:flex;align-items:center;justify-content:center}
+  .logo-mark svg{width:16px;height:16px}
+  .logo-text{font-size:13px;font-weight:700;letter-spacing:0.12em;color:var(--text);text-transform:uppercase}
+  .logo-sub{font-size:10px;color:var(--text3);letter-spacing:0.08em;font-family:var(--mono)}
+  .topbar-right{display:flex;align-items:center;gap:16px}
+  .status-dot{width:7px;height:7px;border-radius:50%;background:var(--green);box-shadow:0 0 6px var(--green);animation:pulse 2s infinite}
+  @keyframes pulse{0%,100%{opacity:1}50%{opacity:0.4}}
+  .status-label{font-size:11px;color:var(--green);font-family:var(--mono);letter-spacing:0.06em}
+  .avatar{width:30px;height:30px;border-radius:50%;background:var(--accent);display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;color:#000}
+
+  /* LAYOUT */
+  .layout{display:grid;grid-template-columns:220px 1fr;min-height:calc(100vh - 57px)}
+  
+  /* SIDEBAR */
+  .sidebar{background:var(--surface);border-right:1px solid var(--border);padding:20px 0}
+  .nav-section{margin-bottom:24px}
+  .nav-label{font-size:9px;letter-spacing:0.14em;color:var(--text3);padding:0 20px;margin-bottom:8px;text-transform:uppercase;font-family:var(--mono)}
+  .nav-item{display:flex;align-items:center;gap:10px;padding:9px 20px;cursor:pointer;transition:all 0.15s;font-size:13px;color:var(--text2);position:relative}
+  .nav-item:hover{color:var(--text);background:var(--surface2)}
+  .nav-item.active{color:var(--accent);background:rgba(232,255,71,0.06)}
+  .nav-item.active::before{content:'';position:absolute;left:0;top:0;bottom:0;width:2px;background:var(--accent)}
+  .nav-icon{width:15px;height:15px;opacity:0.7}
+  .nav-badge{margin-left:auto;background:var(--accent);color:#000;font-size:9px;font-weight:700;padding:2px 6px;border-radius:20px;font-family:var(--mono)}
+  .nav-badge.red{background:var(--red);color:#fff}
+  
+  /* MAIN */
+  .main{padding:24px;overflow-y:auto}
+  
+  /* STATS ROW */
+  .stats{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:28px}
+  .stat{background:var(--surface);border:1px solid var(--border);border-radius:8px;padding:16px}
+  .stat-label{font-size:10px;color:var(--text3);letter-spacing:0.1em;text-transform:uppercase;font-family:var(--mono);margin-bottom:8px}
+  .stat-value{font-size:26px;font-weight:800;line-height:1}
+  .stat-sub{font-size:11px;color:var(--text2);margin-top:6px;font-family:var(--mono)}
+  .stat-sub.up{color:var(--green)}
+  .stat-sub.warn{color:var(--amber)}
+  
+  /* PIPELINE */
+  .section-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:16px}
+  .section-title{font-size:15px;font-weight:700;letter-spacing:0.04em}
+  .section-sub{font-size:11px;color:var(--text3);font-family:var(--mono);margin-top:2px}
+  .btn{background:transparent;border:1px solid var(--border2);color:var(--text2);padding:6px 14px;border-radius:4px;font-size:11px;cursor:pointer;font-family:var(--sans);font-weight:600;letter-spacing:0.06em;transition:all 0.15s;text-transform:uppercase}
+  .btn:hover{border-color:var(--accent);color:var(--accent)}
+  .btn-primary{background:var(--accent);color:#000;border-color:var(--accent)}
+  .btn-primary:hover{background:var(--accent2);border-color:var(--accent2);color:#000}
+  .btn-sm{padding:5px 12px;font-size:10px}
+  
+  /* KANBAN */
+  .kanban{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:32px}
+  .col{background:var(--surface);border:1px solid var(--border);border-radius:8px;padding:14px}
+  .col-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px}
+  .col-title{font-size:11px;font-weight:700;letter-spacing:0.1em;text-transform:uppercase;font-family:var(--mono)}
+  .col-count{background:var(--surface3);color:var(--text2);font-size:10px;padding:2px 7px;border-radius:10px;font-family:var(--mono)}
+  .col-bar{height:2px;border-radius:1px;margin-bottom:14px}
+  
+  /* LEAD CARD */
+  .card{background:var(--surface2);border:1px solid var(--border);border-radius:6px;padding:12px;margin-bottom:8px;cursor:pointer;transition:all 0.15s;position:relative;overflow:hidden}
+  .card::before{content:'';position:absolute;left:0;top:0;bottom:0;width:2px}
+  .card.score-high::before{background:var(--green)}
+  .card.score-mid::before{background:var(--amber)}
+  .card.score-low::before{background:var(--red)}
+  .card:hover{border-color:var(--border2);transform:translateY(-1px)}
+  .card-top{display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:8px}
+  .card-name{font-size:13px;font-weight:700}
+  .card-company{font-size:11px;color:var(--text2);margin-top:1px}
+  .score-badge{font-family:var(--mono);font-size:11px;font-weight:700;padding:3px 7px;border-radius:4px;flex-shrink:0}
+  .score-high-bg{background:rgba(71,255,138,0.12);color:var(--green)}
+  .score-mid-bg{background:rgba(255,179,71,0.12);color:var(--amber)}
+  .score-low-bg{background:rgba(255,71,87,0.12);color:var(--red)}
+  .card-tags{display:flex;gap:5px;flex-wrap:wrap;margin-bottom:8px}
+  .tag{font-size:9px;font-family:var(--mono);padding:2px 7px;border-radius:3px;letter-spacing:0.06em;background:var(--surface3);color:var(--text2);border:1px solid var(--border)}
+  .tag.market{background:rgba(74,158,255,0.1);color:var(--blue);border-color:rgba(74,158,255,0.2)}
+  .tag.pkg{background:rgba(168,85,247,0.1);color:var(--purple);border-color:rgba(168,85,247,0.2)}
+  .card-time{font-size:10px;color:var(--text3);font-family:var(--mono)}
+  
+  /* LEADS TABLE */
+  .table-wrap{background:var(--surface);border:1px solid var(--border);border-radius:8px;overflow:hidden}
+  .table-header-row{display:grid;grid-template-columns:1.8fr 1fr 0.8fr 0.8fr 0.8fr 0.8fr;padding:10px 16px;border-bottom:1px solid var(--border);background:var(--surface2)}
+  .th{font-size:10px;letter-spacing:0.1em;color:var(--text3);text-transform:uppercase;font-family:var(--mono)}
+  .table-row{display:grid;grid-template-columns:1.8fr 1fr 0.8fr 0.8fr 0.8fr 0.8fr;padding:12px 16px;border-bottom:1px solid var(--border);align-items:center;cursor:pointer;transition:background 0.1s}
+  .table-row:hover{background:var(--surface2)}
+  .table-row:last-child{border-bottom:none}
+  .td{font-size:12px;color:var(--text2)}
+  .td-name{font-size:13px;font-weight:600;color:var(--text)}
+  .td-email{font-size:11px;color:var(--text3);font-family:var(--mono);margin-top:1px}
+  .pill{display:inline-block;font-size:9px;font-family:var(--mono);padding:3px 8px;border-radius:20px;letter-spacing:0.06em;font-weight:700}
+  .pill-new{background:rgba(74,158,255,0.15);color:var(--blue)}
+  .pill-qual{background:rgba(71,255,138,0.15);color:var(--green)}
+  .pill-prop{background:rgba(232,255,71,0.15);color:var(--accent2)}
+  .pill-close{background:rgba(168,85,247,0.15);color:var(--purple)}
+  .pill-lost{background:rgba(255,71,87,0.12);color:var(--red)}
+  
+  /* PIPELINE ACTIVITY */
+  .activity{background:var(--surface);border:1px solid var(--border);border-radius:8px;padding:16px}
+  .activity-item{display:flex;gap:12px;padding:10px 0;border-bottom:1px solid var(--border)}
+  .activity-item:last-child{border-bottom:none}
+  .activity-dot{width:8px;height:8px;border-radius:50%;margin-top:4px;flex-shrink:0}
+  .activity-text{font-size:12px;color:var(--text2);line-height:1.5}
+  .activity-text strong{color:var(--text);font-weight:600}
+  .activity-time{font-size:10px;color:var(--text3);font-family:var(--mono);margin-top:2px}
+  
+  /* TWO COL */
+  .two-col{display:grid;grid-template-columns:1fr 340px;gap:16px}
+  
+  /* AI SCORE BAR */
+  .score-bar-wrap{margin-top:4px}
+  .score-bar-bg{height:3px;background:var(--surface3);border-radius:2px;overflow:hidden}
+  .score-bar-fill{height:100%;border-radius:2px;transition:width 0.3s}
+  
+  /* TABS */
+  .tabs{display:flex;gap:0;margin-bottom:20px;border-bottom:1px solid var(--border)}
+  .tab{padding:9px 18px;font-size:12px;font-weight:700;letter-spacing:0.06em;color:var(--text3);cursor:pointer;border-bottom:2px solid transparent;margin-bottom:-1px;text-transform:uppercase;transition:all 0.15s}
+  .tab:hover{color:var(--text2)}
+  .tab.active{color:var(--accent);border-bottom-color:var(--accent)}
+  
+  .view{display:none}
+  .view.active{display:block}
+  .demo-banner{display:flex;align-items:center;gap:10px;background:rgba(232,255,71,0.06);border:1px solid rgba(232,255,71,0.18);border-radius:6px;padding:10px 16px;margin-bottom:24px}
+  .demo-banner-dot{width:7px;height:7px;border-radius:50%;background:var(--accent);box-shadow:0 0 6px var(--accent);flex-shrink:0;animation:pulse 2s infinite}
+  .demo-banner-text{font-size:11px;color:var(--accent2);font-family:var(--mono);letter-spacing:0.04em}
+
+  /* AI SCORES VIEW */
+  .score-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:28px}
+  .score-card{background:var(--surface);border:1px solid var(--border);border-radius:8px;padding:16px;position:relative;overflow:hidden}
+  .score-card::after{content:'';position:absolute;right:0;top:0;bottom:0;width:3px}
+  .score-card.s-high::after{background:var(--green)}
+  .score-card.s-mid::after{background:var(--amber)}
+  .score-card.s-low::after{background:var(--red)}
+  .score-card-name{font-size:13px;font-weight:700;margin-bottom:2px}
+  .score-card-co{font-size:11px;color:var(--text2);margin-bottom:12px;font-family:var(--mono)}
+  .score-card-num{font-size:32px;font-weight:800;line-height:1;margin-bottom:8px}
+  .score-card-bar{height:4px;background:var(--surface3);border-radius:2px;margin-bottom:12px}
+  .score-card-bar-fill{height:100%;border-radius:2px}
+  .score-card-tags{display:flex;gap:5px;flex-wrap:wrap;margin-bottom:8px}
+  .score-card-reason{font-size:11px;color:var(--text2);line-height:1.5;border-top:1px solid var(--border);padding-top:10px;margin-top:4px}
+
+  /* ANALYTICS VIEW */
+  .analytics-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:24px}
+  .chart-box{background:var(--surface);border:1px solid var(--border);border-radius:8px;padding:20px}
+  .chart-title{font-size:12px;font-weight:700;letter-spacing:0.06em;margin-bottom:4px;text-transform:uppercase}
+  .chart-sub{font-size:10px;color:var(--text3);font-family:var(--mono);margin-bottom:16px}
+  .bar-chart{display:flex;align-items:flex-end;gap:8px;height:80px}
+  .bar-col{display:flex;flex-direction:column;align-items:center;gap:4px;flex:1}
+  .bar-fill{width:100%;border-radius:3px 3px 0 0;transition:height 0.3s}
+  .bar-label{font-size:9px;color:var(--text3);font-family:var(--mono)}
+  .bar-val{font-size:9px;color:var(--text2);font-family:var(--mono)}
+  .donut-wrap{display:flex;align-items:center;gap:20px}
+  .donut-legend{display:flex;flex-direction:column;gap:8px}
+  .legend-item{display:flex;align-items:center;gap:8px;font-size:11px;color:var(--text2)}
+  .legend-dot{width:8px;height:8px;border-radius:50%;flex-shrink:0}
+  .legend-pct{font-family:var(--mono);font-size:10px;color:var(--text3);margin-left:auto}
+  .funnel-row{display:flex;align-items:center;gap:12px;margin-bottom:8px}
+  .funnel-label{font-size:11px;color:var(--text2);width:80px;font-family:var(--mono)}
+  .funnel-bar{flex:1;height:20px;border-radius:3px;position:relative;display:flex;align-items:center;padding:0 8px}
+  .funnel-val{font-size:10px;font-weight:700;font-family:var(--mono)}
+  .conversion-kpi{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:16px}
+  .kpi-box{background:var(--surface2);border:1px solid var(--border);border-radius:6px;padding:12px;text-align:center}
+  .kpi-val{font-size:22px;font-weight:800}
+  .kpi-label{font-size:9px;color:var(--text3);font-family:var(--mono);letter-spacing:0.08em;margin-top:4px;text-transform:uppercase}
+
+  /* WEBHOOKS VIEW */
+  .webhook-list{display:flex;flex-direction:column;gap:10px;margin-bottom:24px}
+  .webhook-item{background:var(--surface);border:1px solid var(--border);border-radius:8px;padding:16px;display:flex;align-items:center;gap:16px}
+  .webhook-status{width:8px;height:8px;border-radius:50%;flex-shrink:0}
+  .webhook-name{font-size:13px;font-weight:700;margin-bottom:2px}
+  .webhook-url{font-size:10px;color:var(--text3);font-family:var(--mono)}
+  .webhook-meta{margin-left:auto;text-align:right}
+  .webhook-count{font-size:20px;font-weight:800;color:var(--accent);font-family:var(--mono)}
+  .webhook-count-label{font-size:9px;color:var(--text3);font-family:var(--mono);margin-top:1px}
+  .webhook-log{background:var(--surface);border:1px solid var(--border);border-radius:8px;overflow:hidden}
+  .log-header{background:var(--surface2);padding:10px 16px;font-size:10px;color:var(--text3);font-family:var(--mono);letter-spacing:0.1em;text-transform:uppercase;border-bottom:1px solid var(--border)}
+  .log-row{display:grid;grid-template-columns:140px 1fr 80px 80px;padding:10px 16px;border-bottom:1px solid var(--border);align-items:center;font-family:var(--mono);font-size:11px}
+  .log-row:last-child{border-bottom:none}
+  .log-time{color:var(--text3)}
+  .log-event{color:var(--text2)}
+  .log-source{color:var(--blue)}
+  .log-status-ok{color:var(--green)}
+  .log-status-warn{color:var(--amber)}
+
+  /* DATABASE VIEW */
+  .db-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:24px}
+  .db-stat{background:var(--surface);border:1px solid var(--border);border-radius:8px;padding:16px}
+  .db-stat-icon{width:32px;height:32px;border-radius:6px;display:flex;align-items:center;justify-content:center;margin-bottom:10px}
+  .db-table-list{display:flex;flex-direction:column;gap:8px;margin-bottom:24px}
+  .db-table-item{background:var(--surface);border:1px solid var(--border);border-radius:8px;padding:14px;display:flex;align-items:center;gap:14px;cursor:pointer;transition:border-color 0.15s}
+  .db-table-item:hover{border-color:var(--border2)}
+  .db-table-icon{width:34px;height:34px;border-radius:6px;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+  .db-table-name{font-size:13px;font-weight:700;margin-bottom:2px}
+  .db-table-meta{font-size:10px;color:var(--text3);font-family:var(--mono)}
+  .db-table-rows{margin-left:auto;text-align:right}
+  .db-row-count{font-size:18px;font-weight:800;font-family:var(--mono)}
+  .db-row-label{font-size:9px;color:var(--text3);font-family:var(--mono)}
+  .db-preview{background:var(--surface);border:1px solid var(--border);border-radius:8px;overflow:hidden}
+  .db-preview-head{background:var(--surface2);padding:10px 16px;border-bottom:1px solid var(--border);font-size:11px;color:var(--text3);font-family:var(--mono);letter-spacing:0.1em;text-transform:uppercase}
+  .db-preview-row{display:grid;grid-template-columns:0.5fr 1.4fr 1fr 0.7fr 0.7fr 0.7fr;padding:10px 16px;border-bottom:1px solid var(--border);font-family:var(--mono);font-size:11px;align-items:center}
+  .db-preview-row:last-child{border-bottom:none}
+  .db-preview-row.header{background:var(--surface2);font-size:9px;color:var(--text3);letter-spacing:0.08em;text-transform:uppercase}
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <div class="logo">
+    <div class="logo-mark">
+      <svg viewBox="0 0 16 16" fill="none"><path d="M3 8L7 4L13 10M7 12L13 6" stroke="#000" stroke-width="1.8" stroke-linecap="round"/></svg>
+    </div>
+    <div>
+      <div class="logo-text">Spectre CRM</div>
+      <div class="logo-sub">Agentic Pipeline — Live</div>
+    </div>
+  </div>
+  <div class="topbar-right">
+    <div style="display:flex;align-items:center;gap:6px">
+      <div class="status-dot"></div>
+      <span class="status-label">Pipeline Active</span>
+    </div>
+    <div style="font-size:11px;color:var(--text3);font-family:var(--mono)">n8n ⟶ Supabase</div>
+    <div class="avatar">AN</div>
+  </div>
+</div>
+
+<div class="layout">
+  <div class="sidebar">
+    <div class="nav-section">
+      <div class="nav-label">Workspace</div>
+      <div class="nav-item active" onclick="switchView('pipeline', this)">
+        <svg class="nav-icon" viewBox="0 0 15 15" fill="none"><rect x="1" y="2" width="3" height="11" rx="1" fill="currentColor"/><rect x="6" y="5" width="3" height="8" rx="1" fill="currentColor"/><rect x="11" y="1" width="3" height="12" rx="1" fill="currentColor" opacity="0.5"/></svg>
+        Pipeline
+        <span class="nav-badge">7</span>
+      </div>
+      <div class="nav-item" onclick="switchView('leads', this)">
+        <svg class="nav-icon" viewBox="0 0 15 15" fill="none"><circle cx="7.5" cy="5" r="3" stroke="currentColor" stroke-width="1.3"/><path d="M2 13c0-3.3 2.5-5 5.5-5s5.5 1.7 5.5 5" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg>
+        All Leads
+        <span class="nav-badge red">2</span>
+      </div>
+      <div class="nav-item" onclick="switchView('clients', this)">
+        <svg class="nav-icon" viewBox="0 0 15 15" fill="none"><rect x="1" y="1" width="5" height="5" rx="1" stroke="currentColor" stroke-width="1.3"/><rect x="9" y="1" width="5" height="5" rx="1" stroke="currentColor" stroke-width="1.3"/><rect x="1" y="9" width="5" height="5" rx="1" stroke="currentColor" stroke-width="1.3"/><rect x="9" y="9" width="5" height="5" rx="1" stroke="currentColor" stroke-width="1.3" opacity="0.4"/></svg>
+        Clients
+      </div>
+    </div>
+    <div class="nav-section">
+      <div class="nav-label">Intelligence</div>
+      <div class="nav-item" onclick="switchView('scores', this)">
+        <svg class="nav-icon" viewBox="0 0 15 15" fill="none"><path d="M7.5 1L9.3 5.6L14 6.2L10.8 9.3L11.6 14L7.5 11.8L3.4 14L4.2 9.3L1 6.2L5.7 5.6L7.5 1Z" stroke="currentColor" stroke-width="1.2" stroke-linejoin="round"/></svg>
+        AI Scores
+      </div>
+      <div class="nav-item" onclick="switchView('analytics', this)">
+        <svg class="nav-icon" viewBox="0 0 15 15" fill="none"><path d="M1 11L5 7L8 10L12 4L14 6" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        Analytics
+      </div>
+    </div>
+    <div class="nav-section">
+      <div class="nav-label">Integrations</div>
+      <div class="nav-item" onclick="switchView('webhooks', this)">
+        <svg class="nav-icon" viewBox="0 0 15 15" fill="none"><circle cx="4" cy="7.5" r="2.5" stroke="currentColor" stroke-width="1.3"/><circle cx="11" cy="4" r="2" stroke="currentColor" stroke-width="1.3"/><circle cx="11" cy="11" r="2" stroke="currentColor" stroke-width="1.3"/><path d="M6.5 7.5H9M6.3 6.5L9 4.8M6.3 8.5L9 10.2" stroke="currentColor" stroke-width="1.1"/></svg>
+        n8n Webhooks
+        <span style="margin-left:auto;width:7px;height:7px;border-radius:50%;background:var(--green);box-shadow:0 0 4px var(--green)"></span>
+      </div>
+      <div class="nav-item" onclick="switchView('database', this)">
+        <svg class="nav-icon" viewBox="0 0 15 15" fill="none"><rect x="1" y="3" width="13" height="9" rx="1.5" stroke="currentColor" stroke-width="1.3"/><path d="M1 6h13" stroke="currentColor" stroke-width="1.3"/></svg>
+        Supabase DB
+        <span style="margin-left:auto;width:7px;height:7px;border-radius:50%;background:var(--green);box-shadow:0 0 4px var(--green)"></span>
+      </div>
+    </div>
+  </div>
+
+  <div class="main">
+
+    <!-- PIPELINE VIEW -->
+    <div class="view active" id="view-pipeline">
+      <div class="demo-banner"><div class="demo-banner-dot"></div><div class="demo-banner-text">DEMO BUILD — Live preview of the Spectre CRM pipeline. Real build connects to Supabase, n8n, and live lead sources.</div></div>
+      <div class="stats">
+        <div class="stat">
+          <div class="stat-label">Total Leads</div>
+          <div class="stat-value" style="color:var(--text)">14</div>
+          <div class="stat-sub up">↑ 3 this week</div>
+        </div>
+        <div class="stat">
+          <div class="stat-label">Avg AI Score</div>
+          <div class="stat-value" style="color:var(--accent)">7.4</div>
+          <div class="stat-sub">out of 10</div>
+        </div>
+        <div class="stat">
+          <div class="stat-label">Pipeline Value</div>
+          <div class="stat-value" style="color:var(--green)">$4.2K</div>
+          <div class="stat-sub up">↑ Growth pkg focus</div>
+        </div>
+        <div class="stat">
+          <div class="stat-label">Avg Response</div>
+          <div class="stat-value" style="color:var(--blue)">23s</div>
+          <div class="stat-sub">Lead → AI analysis</div>
+        </div>
+      </div>
+
+      <div class="section-header">
+        <div>
+          <div class="section-title">Live Pipeline</div>
+          <div class="section-sub">Agentic scoring · Auto-updated via n8n</div>
+        </div>
+        <button class="btn btn-primary" onclick="addLead()">+ New Lead</button>
+      </div>
+
+      <div class="kanban">
+        <!-- INBOUND -->
+        <div class="col">
+          <div class="col-header">
+            <span class="col-title" style="color:var(--blue)">Inbound</span>
+            <span class="col-count">3</span>
+          </div>
+          <div class="col-bar" style="background:var(--blue);opacity:0.5"></div>
+          <div class="card score-high" onclick="openLead('James Okafor')">
+            <div class="card-top">
+              <div><div class="card-name">James Okafor</div><div class="card-company">E-Commerce Brand · CA</div></div>
+              <div class="score-badge score-high-bg">9/10</div>
+            </div>
+            <div class="card-tags"><span class="tag market">🇨🇦 Canada</span><span class="tag pkg">Growth</span></div>
+            <div class="score-bar-wrap"><div class="score-bar-bg"><div class="score-bar-fill" style="width:90%;background:var(--green)"></div></div></div>
+            <div class="card-time" style="margin-top:6px">2 mins ago · via form</div>
+          </div>
+          <div class="card score-mid" onclick="openLead('Priya Mehta')">
+            <div class="card-top">
+              <div><div class="card-name">Priya Mehta</div><div class="card-company">Coaching Studio · AU</div></div>
+              <div class="score-badge score-mid-bg">6/10</div>
+            </div>
+            <div class="card-tags"><span class="tag market">🇦🇺 Australia</span><span class="tag pkg">Starter</span></div>
+            <div class="score-bar-wrap"><div class="score-bar-bg"><div class="score-bar-fill" style="width:60%;background:var(--amber)"></div></div></div>
+            <div class="card-time" style="margin-top:6px">18 mins ago · via form</div>
+          </div>
+          <div class="card score-high" onclick="openLead('Felix Wagner')">
+            <div class="card-top">
+              <div><div class="card-name">Felix Wagner</div><div class="card-company">Mittelstand SME · DE</div></div>
+              <div class="score-badge score-high-bg">8/10</div>
+            </div>
+            <div class="card-tags"><span class="tag market">🇩🇪 Germany</span><span class="tag pkg">Infrastructure</span></div>
+            <div class="score-bar-wrap"><div class="score-bar-bg"><div class="score-bar-fill" style="width:80%;background:var(--green)"></div></div></div>
+            <div class="card-time" style="margin-top:6px">1 hr ago · via WhatsApp</div>
+          </div>
+        </div>
+
+        <!-- QUALIFIED -->
+        <div class="col">
+          <div class="col-header">
+            <span class="col-title" style="color:var(--green)">Qualified</span>
+            <span class="col-count">2</span>
+          </div>
+          <div class="col-bar" style="background:var(--green);opacity:0.5"></div>
+          <div class="card score-high" onclick="openLead('Sara Lindqvist')">
+            <div class="card-top">
+              <div><div class="card-name">Sara Lindqvist</div><div class="card-company">Real Estate Agency · CA</div></div>
+              <div class="score-badge score-high-bg">9/10</div>
+            </div>
+            <div class="card-tags"><span class="tag market">🇨🇦 Canada</span><span class="tag pkg">Growth</span></div>
+            <div class="score-bar-wrap"><div class="score-bar-bg"><div class="score-bar-fill" style="width:90%;background:var(--green)"></div></div></div>
+            <div class="card-time" style="margin-top:6px">Call booked · Thu 3pm</div>
+          </div>
+          <div class="card score-mid" onclick="openLead('Tariq Hassan')">
+            <div class="card-top">
+              <div><div class="card-name">Tariq Hassan</div><div class="card-company">Recruitment Firm · AU</div></div>
+              <div class="score-badge score-mid-bg">7/10</div>
+            </div>
+            <div class="card-tags"><span class="tag market">🇦🇺 Australia</span><span class="tag pkg">Growth</span></div>
+            <div class="score-bar-wrap"><div class="score-bar-bg"><div class="score-bar-fill" style="width:70%;background:var(--amber)"></div></div></div>
+            <div class="card-time" style="margin-top:6px">Awaiting confirmation</div>
+          </div>
+        </div>
+
+        <!-- PROPOSAL -->
+        <div class="col">
+          <div class="col-header">
+            <span class="col-title" style="color:var(--accent2)">Proposal</span>
+            <span class="col-count">1</span>
+          </div>
+          <div class="col-bar" style="background:var(--accent);opacity:0.5"></div>
+          <div class="card score-high" onclick="openLead('Mei Lin')">
+            <div class="card-top">
+              <div><div class="card-name">Mei Lin</div><div class="card-company">Education Agency · CA</div></div>
+              <div class="score-badge score-high-bg">10/10</div>
+            </div>
+            <div class="card-tags"><span class="tag market">🇨🇦 Canada</span><span class="tag pkg">Growth · $997</span></div>
+            <div class="score-bar-wrap"><div class="score-bar-bg"><div class="score-bar-fill" style="width:100%;background:var(--accent)"></div></div></div>
+            <div class="card-time" style="margin-top:6px">Proposal sent · 2d ago</div>
+          </div>
+        </div>
+
+        <!-- CLOSED -->
+        <div class="col">
+          <div class="col-header">
+            <span class="col-title" style="color:var(--purple)">Closed</span>
+            <span class="col-count">1</span>
+          </div>
+          <div class="col-bar" style="background:var(--purple);opacity:0.5"></div>
+          <div class="card score-high" onclick="openLead('Ahmad Karimi')">
+            <div class="card-top">
+              <div><div class="card-name">Ahmad Karimi</div><div class="card-company">Healthcare Clinic · DE</div></div>
+              <div class="score-badge" style="background:rgba(168,85,247,0.15);color:var(--purple)">WON</div>
+            </div>
+            <div class="card-tags"><span class="tag market">🇩🇪 Germany</span><span class="tag pkg">Starter · $297</span></div>
+            <div class="score-bar-wrap"><div class="score-bar-bg"><div class="score-bar-fill" style="width:100%;background:var(--purple)"></div></div></div>
+            <div class="card-time" style="margin-top:6px">Build in progress · Day 3</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- BOTTOM SPLIT -->
+      <div class="two-col">
+        <div>
+          <div class="section-header">
+            <div>
+              <div class="section-title">Recent Leads</div>
+              <div class="section-sub">All pipeline entries · n8n auto-log</div>
+            </div>
+          </div>
+          <div class="table-wrap">
+            <div class="table-header-row">
+              <div class="th">Contact</div>
+              <div class="th">Market</div>
+              <div class="th">Package</div>
+              <div class="th">Score</div>
+              <div class="th">Stage</div>
+              <div class="th">Source</div>
+            </div>
+            <div class="table-row"><div><div class="td-name">James Okafor</div><div class="td-email">james@ecomstore.ca</div></div><div class="td">🇨🇦 CA</div><div class="td">Growth</div><div class="td" style="color:var(--green);font-family:var(--mono);font-weight:700">9.0</div><div><span class="pill pill-new">Inbound</span></div><div class="td" style="font-family:var(--mono);font-size:10px">Form</div></div>
+            <div class="table-row"><div><div class="td-name">Felix Wagner</div><div class="td-email">felix@wagnerco.de</div></div><div class="td">🇩🇪 DE</div><div class="td">Infra</div><div class="td" style="color:var(--green);font-family:var(--mono);font-weight:700">8.0</div><div><span class="pill pill-new">Inbound</span></div><div class="td" style="font-family:var(--mono);font-size:10px">WhatsApp</div></div>
+            <div class="table-row"><div><div class="td-name">Sara Lindqvist</div><div class="td-email">sara@realty.ca</div></div><div class="td">🇨🇦 CA</div><div class="td">Growth</div><div class="td" style="color:var(--green);font-family:var(--mono);font-weight:700">9.0</div><div><span class="pill pill-qual">Qualified</span></div><div class="td" style="font-family:var(--mono);font-size:10px">Form</div></div>
+            <div class="table-row"><div><div class="td-name">Mei Lin</div><div class="td-email">mei@studypath.ca</div></div><div class="td">🇨🇦 CA</div><div class="td">Growth</div><div class="td" style="color:var(--accent);font-family:var(--mono);font-weight:700">10.0</div><div><span class="pill pill-prop">Proposal</span></div><div class="td" style="font-family:var(--mono);font-size:10px">Form</div></div>
+            <div class="table-row"><div><div class="td-name">Ahmad Karimi</div><div class="td-email">ahmad@healthde.eu</div></div><div class="td">🇩🇪 DE</div><div class="td">Starter</div><div class="td" style="color:var(--purple);font-family:var(--mono);font-weight:700">8.5</div><div><span class="pill pill-close">Won</span></div><div class="td" style="font-family:var(--mono);font-size:10px">Cal.com</div></div>
+            <div class="table-row"><div><div class="td-name">Tariq Hassan</div><div class="td-email">tariq@recr.au</div></div><div class="td">🇦🇺 AU</div><div class="td">Growth</div><div class="td" style="color:var(--amber);font-family:var(--mono);font-weight:700">7.0</div><div><span class="pill pill-qual">Qualified</span></div><div class="td" style="font-family:var(--mono);font-size:10px">LinkedIn</div></div>
+            <div class="table-row"><div><div class="td-name">Priya Mehta</div><div class="td-email">priya@coach.au</div></div><div class="td">🇦🇺 AU</div><div class="td">Starter</div><div class="td" style="color:var(--amber);font-family:var(--mono);font-weight:700">6.0</div><div><span class="pill pill-new">Inbound</span></div><div class="td" style="font-family:var(--mono);font-size:10px">Form</div></div>
+            <div class="table-row"><div><div class="td-name">Riya Nair</div><div class="td-email">riya@brandau.com.au</div></div><div class="td">🇦🇺 AU</div><div class="td">Growth</div><div class="td" style="color:var(--amber);font-family:var(--mono);font-weight:700">7.5</div><div><span class="pill pill-new">Inbound</span></div><div class="td" style="font-family:var(--mono);font-size:10px">Reddit</div></div>
+            <div class="table-row"><div><div class="td-name">Lars Brandt</div><div class="td-email">lars@tech-mittelstand.de</div></div><div class="td">🇩🇪 DE</div><div class="td">Infra</div><div class="td" style="color:var(--green);font-family:var(--mono);font-weight:700">8.0</div><div><span class="pill pill-new">Inbound</span></div><div class="td" style="font-family:var(--mono);font-size:10px">LinkedIn</div></div>
+          </div>
+        </div>
+
+        <div>
+          <div class="section-header">
+            <div>
+              <div class="section-title">Pipeline Activity</div>
+              <div class="section-sub">Live agentic log</div>
+            </div>
+          </div>
+          <div class="activity">
+            <div class="activity-item">
+              <div class="activity-dot" style="background:var(--green)"></div>
+              <div><div class="activity-text"><strong>James Okafor</strong> scored 9/10 by AI agent</div><div class="activity-time">2 min ago · Lead Intelligence Engine</div></div>
+            </div>
+            <div class="activity-item">
+              <div class="activity-dot" style="background:var(--blue)"></div>
+              <div><div class="activity-text"><strong>Felix Wagner</strong> entered pipeline via WhatsApp trigger</div><div class="activity-time">1 hr ago · n8n webhook</div></div>
+            </div>
+            <div class="activity-item">
+              <div class="activity-dot" style="background:var(--amber)"></div>
+              <div><div class="activity-text">Booking confirmation sent to <strong>Sara Lindqvist</strong></div><div class="activity-time">3 hrs ago · AI Booking Agent</div></div>
+            </div>
+            <div class="activity-item">
+              <div class="activity-dot" style="background:var(--accent)"></div>
+              <div><div class="activity-text">Proposal auto-drafted for <strong>Mei Lin</strong> · $997 Growth</div><div class="activity-time">2 days ago · AI agent</div></div>
+            </div>
+            <div class="activity-item">
+              <div class="activity-dot" style="background:var(--purple)"></div>
+              <div><div class="activity-text"><strong>Ahmad Karimi</strong> converted · Starter build started</div><div class="activity-time">3 days ago · Pipeline close</div></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- LEADS VIEW -->
+    <div class="view" id="view-leads">
+      <div class="demo-banner"><div class="demo-banner-dot"></div><div class="demo-banner-text">DEMO BUILD — Lead data is static. Real build syncs live from Supabase via n8n ingest pipelines.</div></div>
+      <div class="section-header">
+        <div>
+          <div class="section-title">All Leads</div>
+          <div class="section-sub">Complete lead registry · Supabase sync</div>
+        </div>
+        <button class="btn btn-primary">+ Add Lead</button>
+      </div>
+      <div class="stats" style="margin-bottom:20px">
+        <div class="stat"><div class="stat-label">Total Leads</div><div class="stat-value">14</div><div class="stat-sub up">↑ 3 this week</div></div>
+        <div class="stat"><div class="stat-label">High Intent (8+)</div><div class="stat-value" style="color:var(--green)">6</div><div class="stat-sub">43% of total</div></div>
+        <div class="stat"><div class="stat-label">Needs Follow-up</div><div class="stat-value" style="color:var(--red)">2</div><div class="stat-sub warn">Action required</div></div>
+        <div class="stat"><div class="stat-label">Conversion Rate</div><div class="stat-value" style="color:var(--accent)">14%</div><div class="stat-sub">Industry avg: 3%</div></div>
+      </div>
+      <div class="table-wrap">
+        <div class="table-header-row" style="grid-template-columns:1.8fr 1fr 0.8fr 0.8fr 0.8fr 0.8fr">
+          <div class="th">Contact</div><div class="th">Market</div><div class="th">Package</div><div class="th">AI Score</div><div class="th">Stage</div><div class="th">Last Touch</div>
+        </div>
+        <div class="table-row" style="grid-template-columns:1.8fr 1fr 0.8fr 0.8fr 0.8fr 0.8fr"><div><div class="td-name">Mei Lin</div><div class="td-email">mei@studypath.ca</div></div><div class="td">🇨🇦 Canada</div><div class="td">Growth</div><div class="td" style="color:var(--accent);font-family:var(--mono);font-weight:700">10.0</div><div><span class="pill pill-prop">Proposal</span></div><div class="td" style="font-family:var(--mono);font-size:10px">2d ago</div></div>
+        <div class="table-row" style="grid-template-columns:1.8fr 1fr 0.8fr 0.8fr 0.8fr 0.8fr"><div><div class="td-name">James Okafor</div><div class="td-email">james@ecomstore.ca</div></div><div class="td">🇨🇦 Canada</div><div class="td">Growth</div><div class="td" style="color:var(--green);font-family:var(--mono);font-weight:700">9.0</div><div><span class="pill pill-new">Inbound</span></div><div class="td" style="font-family:var(--mono);font-size:10px">2m ago</div></div>
+        <div class="table-row" style="grid-template-columns:1.8fr 1fr 0.8fr 0.8fr 0.8fr 0.8fr"><div><div class="td-name">Sara Lindqvist</div><div class="td-email">sara@realty.ca</div></div><div class="td">🇨🇦 Canada</div><div class="td">Growth</div><div class="td" style="color:var(--green);font-family:var(--mono);font-weight:700">9.0</div><div><span class="pill pill-qual">Qualified</span></div><div class="td" style="font-family:var(--mono);font-size:10px">3h ago</div></div>
+        <div class="table-row" style="grid-template-columns:1.8fr 1fr 0.8fr 0.8fr 0.8fr 0.8fr"><div><div class="td-name">Ahmad Karimi</div><div class="td-email">ahmad@healthde.eu</div></div><div class="td">🇩🇪 Germany</div><div class="td">Starter</div><div class="td" style="color:var(--green);font-family:var(--mono);font-weight:700">8.5</div><div><span class="pill pill-close">Won</span></div><div class="td" style="font-family:var(--mono);font-size:10px">3d ago</div></div>
+        <div class="table-row" style="grid-template-columns:1.8fr 1fr 0.8fr 0.8fr 0.8fr 0.8fr"><div><div class="td-name">Lars Brandt</div><div class="td-email">lars@tech-mittelstand.de</div></div><div class="td">🇩🇪 Germany</div><div class="td">Infra</div><div class="td" style="color:var(--green);font-family:var(--mono);font-weight:700">8.0</div><div><span class="pill pill-new">Inbound</span></div><div class="td" style="font-family:var(--mono);font-size:10px">1d ago</div></div>
+        <div class="table-row" style="grid-template-columns:1.8fr 1fr 0.8fr 0.8fr 0.8fr 0.8fr"><div><div class="td-name">Felix Wagner</div><div class="td-email">felix@wagnerco.de</div></div><div class="td">🇩🇪 Germany</div><div class="td">Infra</div><div class="td" style="color:var(--green);font-family:var(--mono);font-weight:700">8.0</div><div><span class="pill pill-new">Inbound</span></div><div class="td" style="font-family:var(--mono);font-size:10px">1h ago</div></div>
+        <div class="table-row" style="grid-template-columns:1.8fr 1fr 0.8fr 0.8fr 0.8fr 0.8fr"><div><div class="td-name">Riya Nair</div><div class="td-email">riya@brandau.com.au</div></div><div class="td">🇦🇺 Australia</div><div class="td">Growth</div><div class="td" style="color:var(--amber);font-family:var(--mono);font-weight:700">7.5</div><div><span class="pill pill-new">Inbound</span></div><div class="td" style="font-family:var(--mono);font-size:10px">4h ago</div></div>
+        <div class="table-row" style="grid-template-columns:1.8fr 1fr 0.8fr 0.8fr 0.8fr 0.8fr"><div><div class="td-name">Tariq Hassan</div><div class="td-email">tariq@recr.au</div></div><div class="td">🇦🇺 Australia</div><div class="td">Growth</div><div class="td" style="color:var(--amber);font-family:var(--mono);font-weight:700">7.0</div><div><span class="pill pill-qual">Qualified</span></div><div class="td" style="font-family:var(--mono);font-size:10px">5h ago</div></div>
+        <div class="table-row" style="grid-template-columns:1.8fr 1fr 0.8fr 0.8fr 0.8fr 0.8fr"><div><div class="td-name">Priya Mehta</div><div class="td-email">priya@coach.au</div></div><div class="td">🇦🇺 Australia</div><div class="td">Starter</div><div class="td" style="color:var(--amber);font-family:var(--mono);font-weight:700">6.0</div><div><span class="pill pill-new">Inbound</span></div><div class="td" style="font-family:var(--mono);font-size:10px">18m ago</div></div>
+        <div class="table-row" style="grid-template-columns:1.8fr 1fr 0.8fr 0.8fr 0.8fr 0.8fr"><div><div class="td-name">Hana Müller</div><div class="td-email">hana@fintech-berlin.de</div></div><div class="td">🇩🇪 Germany</div><div class="td">Growth</div><div class="td" style="color:var(--amber);font-family:var(--mono);font-weight:700">6.5</div><div><span class="pill pill-new">Inbound</span></div><div class="td" style="font-family:var(--mono);font-size:10px">6h ago</div></div>
+        <div class="table-row" style="grid-template-columns:1.8fr 1fr 0.8fr 0.8fr 0.8fr 0.8fr"><div><div class="td-name">Owen Clarke</div><div class="td-email">owen@proptech.ca</div></div><div class="td">🇨🇦 Canada</div><div class="td">Starter</div><div class="td" style="color:var(--amber);font-family:var(--mono);font-weight:700">5.5</div><div><span class="pill pill-new">Inbound</span></div><div class="td" style="font-family:var(--mono);font-size:10px">12h ago</div></div>
+        <div class="table-row" style="grid-template-columns:1.8fr 1fr 0.8fr 0.8fr 0.8fr 0.8fr"><div><div class="td-name">Sophie Turner</div><div class="td-email">sophie@legalca.com</div></div><div class="td">🇨🇦 Canada</div><div class="td">Growth</div><div class="td" style="color:var(--red);font-family:var(--mono);font-weight:700">4.5</div><div><span class="pill pill-lost">Cold</span></div><div class="td" style="font-family:var(--mono);font-size:10px">5d ago</div></div>
+        <div class="table-row" style="grid-template-columns:1.8fr 1fr 0.8fr 0.8fr 0.8fr 0.8fr"><div><div class="td-name">Kaan Yilmaz</div><div class="td-email">kaan@ecom.de</div></div><div class="td">🇩🇪 Germany</div><div class="td">Starter</div><div class="td" style="color:var(--red);font-family:var(--mono);font-weight:700">3.0</div><div><span class="pill pill-lost">Cold</span></div><div class="td" style="font-family:var(--mono);font-size:10px">7d ago</div></div>
+        <div class="table-row" style="grid-template-columns:1.8fr 1fr 0.8fr 0.8fr 0.8fr 0.8fr"><div><div class="td-name">Nina Johansson</div><div class="td-email">nina@mktg.au</div></div><div class="td">🇦🇺 Australia</div><div class="td">Growth</div><div class="td" style="color:var(--amber);font-family:var(--mono);font-weight:700">6.0</div><div><span class="pill pill-new">Inbound</span></div><div class="td" style="font-family:var(--mono);font-size:10px">2d ago</div></div>
+      </div>
+    </div>
+
+    <!-- CLIENTS VIEW -->
+    <div class="view" id="view-clients">
+      <div class="demo-banner"><div class="demo-banner-dot"></div><div class="demo-banner-text">DEMO BUILD — Client delivery tracked in real build via Supabase status updates pushed from n8n.</div></div>
+      <div class="section-header">
+        <div>
+          <div class="section-title">Active Clients</div>
+          <div class="section-sub">Build status · Delivery tracking</div>
+        </div>
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px">
+        <div style="background:var(--surface);border:1px solid var(--border);border-radius:8px;padding:20px;border-left:3px solid var(--purple)">
+          <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:14px">
+            <div>
+              <div style="font-size:14px;font-weight:700">Ahmad Karimi</div>
+              <div style="font-size:11px;color:var(--text2);margin-top:2px">Healthcare Clinic · Berlin, DE</div>
+            </div>
+            <span class="pill" style="background:rgba(168,85,247,0.15);color:var(--purple)">Building</span>
+          </div>
+          <div style="font-size:11px;color:var(--text3);font-family:var(--mono);margin-bottom:10px">STARTER · $297 · Day 3 of 7</div>
+          <div style="background:var(--surface3);border-radius:3px;height:4px;margin-bottom:12px"><div style="width:43%;height:100%;background:var(--purple);border-radius:3px"></div></div>
+          <div style="font-size:11px;color:var(--text2)">Lead Intelligence Engine in progress</div>
+          <div style="font-size:10px;color:var(--text3);font-family:var(--mono);margin-top:6px">GDPR-native · Self-hosted n8n</div>
+        </div>
+        <div style="background:var(--surface);border:1px solid var(--border);border-radius:8px;padding:20px;border-left:3px solid var(--border);opacity:0.5">
+          <div style="font-size:13px;color:var(--text3);text-align:center;padding:20px 0">Next client slot open</div>
+          <div style="text-align:center"><button class="btn btn-primary" style="font-size:11px">View Pipeline →</button></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- AI SCORES VIEW -->
+    <div class="view" id="view-scores">
+      <div class="demo-banner"><div class="demo-banner-dot"></div><div class="demo-banner-text">DEMO BUILD — Scores generated by Gemini Flash via n8n. Real build re-scores on each new touchpoint automatically.</div></div>
+      <div class="section-header">
+        <div>
+          <div class="section-title">AI Lead Scores</div>
+          <div class="section-sub">Gemini Flash · Scored on 10 intent signals</div>
+        </div>
+        <button class="btn">Re-score All</button>
+      </div>
+      <div class="stats" style="margin-bottom:20px">
+        <div class="stat"><div class="stat-label">Avg Score</div><div class="stat-value" style="color:var(--accent)">7.4</div><div class="stat-sub">across 14 leads</div></div>
+        <div class="stat"><div class="stat-label">Score ≥ 8</div><div class="stat-value" style="color:var(--green)">6</div><div class="stat-sub up">Priority queue</div></div>
+        <div class="stat"><div class="stat-label">Score 5–7</div><div class="stat-value" style="color:var(--amber)">5</div><div class="stat-sub">Nurture track</div></div>
+        <div class="stat"><div class="stat-label">Score &lt; 5</div><div class="stat-value" style="color:var(--red)">3</div><div class="stat-sub warn">Low intent</div></div>
+      </div>
+      <div class="score-grid">
+        <div class="score-card s-high">
+          <div class="score-card-name">Mei Lin</div>
+          <div class="score-card-co">mei@studypath.ca · Education · CA</div>
+          <div class="score-card-num" style="color:var(--accent)">10.0</div>
+          <div class="score-card-bar"><div class="score-card-bar-fill" style="width:100%;background:var(--accent)"></div></div>
+          <div class="score-card-tags"><span class="tag market">🇨🇦 Canada</span><span class="tag pkg">Growth $997</span></div>
+          <div class="score-card-reason">High budget signal, exact ICP match, proposal requested. All 10 intent signals triggered. Immediate follow-up priority.</div>
+        </div>
+        <div class="score-card s-high">
+          <div class="score-card-name">James Okafor</div>
+          <div class="score-card-co">james@ecomstore.ca · E-Commerce · CA</div>
+          <div class="score-card-num" style="color:var(--green)">9.0</div>
+          <div class="score-card-bar"><div class="score-card-bar-fill" style="width:90%;background:var(--green)"></div></div>
+          <div class="score-card-tags"><span class="tag market">🇨🇦 Canada</span><span class="tag pkg">Growth</span></div>
+          <div class="score-card-reason">Strong GDPR pain point, 12-person ops team, automation budget confirmed. Decision maker confirmed in intake form.</div>
+        </div>
+        <div class="score-card s-high">
+          <div class="score-card-name">Sara Lindqvist</div>
+          <div class="score-card-co">sara@realty.ca · Real Estate · CA</div>
+          <div class="score-card-num" style="color:var(--green)">9.0</div>
+          <div class="score-card-bar"><div class="score-card-bar-fill" style="width:90%;background:var(--green)"></div></div>
+          <div class="score-card-tags"><span class="tag market">🇨🇦 Canada</span><span class="tag pkg">Growth</span></div>
+          <div class="score-card-reason">Call booked. Expressed urgency around manual follow-up volume. Currently using Zapier — clear upgrade path.</div>
+        </div>
+        <div class="score-card s-high">
+          <div class="score-card-name">Ahmad Karimi</div>
+          <div class="score-card-co">ahmad@healthde.eu · Healthcare · DE</div>
+          <div class="score-card-num" style="color:var(--green)">8.5</div>
+          <div class="score-card-bar"><div class="score-card-bar-fill" style="width:85%;background:var(--green)"></div></div>
+          <div class="score-card-tags"><span class="tag market">🇩🇪 Germany</span><span class="tag pkg">Starter $297</span></div>
+          <div class="score-card-reason">GDPR-critical sector, converted. Build underway. Could upsell to Growth after delivery proof.</div>
+        </div>
+        <div class="score-card s-high">
+          <div class="score-card-name">Felix Wagner</div>
+          <div class="score-card-co">felix@wagnerco.de · SME · DE</div>
+          <div class="score-card-num" style="color:var(--green)">8.0</div>
+          <div class="score-card-bar"><div class="score-card-bar-fill" style="width:80%;background:var(--green)"></div></div>
+          <div class="score-card-tags"><span class="tag market">🇩🇪 Germany</span><span class="tag pkg">Infra</span></div>
+          <div class="score-card-reason">Entered via WhatsApp — high intent channel. Asked specific questions about self-hosted infra and data residency.</div>
+        </div>
+        <div class="score-card s-mid">
+          <div class="score-card-name">Riya Nair</div>
+          <div class="score-card-co">riya@brandau.com.au · Agency · AU</div>
+          <div class="score-card-num" style="color:var(--amber)">7.5</div>
+          <div class="score-card-bar"><div class="score-card-bar-fill" style="width:75%;background:var(--amber)"></div></div>
+          <div class="score-card-tags"><span class="tag market">🇦🇺 Australia</span><span class="tag pkg">Growth</span></div>
+          <div class="score-card-reason">Agency model with client resell potential. Budget unconfirmed. Send nurture sequence and case study PDF.</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ANALYTICS VIEW -->
+    <div class="view" id="view-analytics">
+      <div class="demo-banner"><div class="demo-banner-dot"></div><div class="demo-banner-text">DEMO BUILD — Analytics computed from static demo data. Real build pulls live from Supabase aggregation queries.</div></div>
+      <div class="section-header">
+        <div>
+          <div class="section-title">Pipeline Analytics</div>
+          <div class="section-sub">Conversion · Source · Market breakdown</div>
+        </div>
+        <button class="btn">Export CSV</button>
+      </div>
+      <div class="analytics-grid">
+        <!-- Lead Volume by Week -->
+        <div class="chart-box">
+          <div class="chart-title">Lead Volume</div>
+          <div class="chart-sub">Past 6 weeks · All sources</div>
+          <div class="bar-chart">
+            <div class="bar-col"><div class="bar-val">2</div><div class="bar-fill" style="height:22px;background:rgba(74,158,255,0.4)"></div><div class="bar-label">W1</div></div>
+            <div class="bar-col"><div class="bar-val">3</div><div class="bar-fill" style="height:32px;background:rgba(74,158,255,0.4)"></div><div class="bar-label">W2</div></div>
+            <div class="bar-col"><div class="bar-val">2</div><div class="bar-fill" style="height:22px;background:rgba(74,158,255,0.4)"></div><div class="bar-label">W3</div></div>
+            <div class="bar-col"><div class="bar-val">4</div><div class="bar-fill" style="height:44px;background:rgba(74,158,255,0.5)"></div><div class="bar-label">W4</div></div>
+            <div class="bar-col"><div class="bar-val">3</div><div class="bar-fill" style="height:32px;background:rgba(74,158,255,0.4)"></div><div class="bar-label">W5</div></div>
+            <div class="bar-col"><div class="bar-val">3</div><div class="bar-fill" style="height:32px;background:var(--accent);opacity:0.7"></div><div class="bar-label">W6</div></div>
+          </div>
+        </div>
+        <!-- Avg Score by Market -->
+        <div class="chart-box">
+          <div class="chart-title">Avg AI Score by Market</div>
+          <div class="chart-sub">Cross-region intent comparison</div>
+          <div class="bar-chart" style="height:80px">
+            <div class="bar-col"><div class="bar-val" style="color:var(--green)">8.6</div><div class="bar-fill" style="height:68px;background:rgba(71,255,138,0.35)"></div><div class="bar-label">🇨🇦 CA</div></div>
+            <div class="bar-col"><div class="bar-val" style="color:var(--green)">8.0</div><div class="bar-fill" style="height:60px;background:rgba(71,255,138,0.3)"></div><div class="bar-label">🇩🇪 DE</div></div>
+            <div class="bar-col"><div class="bar-val" style="color:var(--amber)">6.7</div><div class="bar-fill" style="height:46px;background:rgba(255,179,71,0.35)"></div><div class="bar-label">🇦🇺 AU</div></div>
+          </div>
+        </div>
+        <!-- Source Breakdown -->
+        <div class="chart-box">
+          <div class="chart-title">Lead Sources</div>
+          <div class="chart-sub">Inbound channel attribution</div>
+          <div style="display:flex;flex-direction:column;gap:8px">
+            <div><div style="display:flex;justify-content:space-between;font-size:11px;margin-bottom:4px"><span style="color:var(--text2)">Contact Form</span><span style="font-family:var(--mono);color:var(--text3)">6 leads</span></div><div style="height:6px;background:var(--surface3);border-radius:3px"><div style="width:43%;height:100%;background:var(--accent);border-radius:3px;opacity:0.7"></div></div></div>
+            <div><div style="display:flex;justify-content:space-between;font-size:11px;margin-bottom:4px"><span style="color:var(--text2)">LinkedIn</span><span style="font-family:var(--mono);color:var(--text3)">4 leads</span></div><div style="height:6px;background:var(--surface3);border-radius:3px"><div style="width:29%;height:100%;background:var(--blue);border-radius:3px;opacity:0.7"></div></div></div>
+            <div><div style="display:flex;justify-content:space-between;font-size:11px;margin-bottom:4px"><span style="color:var(--text2)">WhatsApp</span><span style="font-family:var(--mono);color:var(--text3)">2 leads</span></div><div style="height:6px;background:var(--surface3);border-radius:3px"><div style="width:14%;height:100%;background:var(--green);border-radius:3px;opacity:0.7"></div></div></div>
+            <div><div style="display:flex;justify-content:space-between;font-size:11px;margin-bottom:4px"><span style="color:var(--text2)">Reddit</span><span style="font-family:var(--mono);color:var(--text3)">1 lead</span></div><div style="height:6px;background:var(--surface3);border-radius:3px"><div style="width:7%;height:100%;background:var(--purple);border-radius:3px;opacity:0.7"></div></div></div>
+            <div><div style="display:flex;justify-content:space-between;font-size:11px;margin-bottom:4px"><span style="color:var(--text2)">Cal.com</span><span style="font-family:var(--mono);color:var(--text3)">1 lead</span></div><div style="height:6px;background:var(--surface3);border-radius:3px"><div style="width:7%;height:100%;background:var(--amber);border-radius:3px;opacity:0.7"></div></div></div>
+          </div>
+        </div>
+        <!-- Package Split -->
+        <div class="chart-box">
+          <div class="chart-title">Package Distribution</div>
+          <div class="chart-sub">Pipeline value weighting</div>
+          <div style="display:flex;flex-direction:column;gap:8px">
+            <div><div style="display:flex;justify-content:space-between;font-size:11px;margin-bottom:4px"><span style="color:var(--text2)">Growth ($997)</span><span style="font-family:var(--mono);color:var(--text3)">7 leads · $6.9K</span></div><div style="height:6px;background:var(--surface3);border-radius:3px"><div style="width:60%;height:100%;background:var(--accent);border-radius:3px;opacity:0.7"></div></div></div>
+            <div><div style="display:flex;justify-content:space-between;font-size:11px;margin-bottom:4px"><span style="color:var(--text2)">Starter ($297)</span><span style="font-family:var(--mono);color:var(--text3)">4 leads · $1.2K</span></div><div style="height:6px;background:var(--surface3);border-radius:3px"><div style="width:35%;height:100%;background:var(--purple);border-radius:3px;opacity:0.7"></div></div></div>
+            <div><div style="display:flex;justify-content:space-between;font-size:11px;margin-bottom:4px"><span style="color:var(--text2)">Infrastructure</span><span style="font-family:var(--mono);color:var(--text3)">3 leads · custom</span></div><div style="height:6px;background:var(--surface3);border-radius:3px"><div style="width:20%;height:100%;background:var(--blue);border-radius:3px;opacity:0.7"></div></div></div>
+          </div>
+          <div style="margin-top:16px;padding-top:14px;border-top:1px solid var(--border)">
+            <div style="font-size:10px;color:var(--text3);font-family:var(--mono);margin-bottom:6px">PIPELINE VALUE (QUALIFIED)</div>
+            <div style="font-size:28px;font-weight:800;color:var(--accent)">$4,182</div>
+            <div style="font-size:11px;color:var(--text3);font-family:var(--mono)">excl. infra · excl. cold leads</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- WEBHOOKS VIEW -->
+    <div class="view" id="view-webhooks">
+      <div class="demo-banner"><div class="demo-banner-dot"></div><div class="demo-banner-text">DEMO BUILD — Webhook triggers shown are real n8n endpoint patterns. Real build routes to self-hosted instance at port 5678.</div></div>
+      <div class="section-header">
+        <div>
+          <div class="section-title">n8n Webhook Triggers</div>
+          <div class="section-sub">Active endpoints · Self-hosted n8n</div>
+        </div>
+        <span style="font-size:10px;color:var(--green);font-family:var(--mono);border:1px solid rgba(71,255,138,0.3);padding:4px 10px;border-radius:4px">● All Online</span>
+      </div>
+      <div class="webhook-list">
+        <div class="webhook-item">
+          <div class="webhook-status" style="background:var(--green);box-shadow:0 0 6px var(--green)"></div>
+          <div>
+            <div class="webhook-name">Lead Intake Form</div>
+            <div class="webhook-url">POST /webhook/lead-intake · Gemini score → NocoDB insert</div>
+          </div>
+          <div class="webhook-meta">
+            <div class="webhook-count">47</div>
+            <div class="webhook-count-label">calls today</div>
+          </div>
+        </div>
+        <div class="webhook-item">
+          <div class="webhook-status" style="background:var(--green);box-shadow:0 0 6px var(--green)"></div>
+          <div>
+            <div class="webhook-name">WhatsApp Inbound</div>
+            <div class="webhook-url">POST /webhook/whatsapp · Parse → qualify → route to pipeline</div>
+          </div>
+          <div class="webhook-meta">
+            <div class="webhook-count">12</div>
+            <div class="webhook-count-label">calls today</div>
+          </div>
+        </div>
+        <div class="webhook-item">
+          <div class="webhook-status" style="background:var(--green);box-shadow:0 0 6px var(--green)"></div>
+          <div>
+            <div class="webhook-name">Cal.com Booking</div>
+            <div class="webhook-url">POST /webhook/cal-booking · Booking created → CRM stage update</div>
+          </div>
+          <div class="webhook-meta">
+            <div class="webhook-count">3</div>
+            <div class="webhook-count-label">calls today</div>
+          </div>
+        </div>
+        <div class="webhook-item">
+          <div class="webhook-status" style="background:var(--amber);box-shadow:0 0 6px var(--amber)"></div>
+          <div>
+            <div class="webhook-name">LinkedIn Scraper</div>
+            <div class="webhook-url">POST /webhook/linkedin-scrape · ScrapingDog → qualify → enrich</div>
+          </div>
+          <div class="webhook-meta">
+            <div class="webhook-count">8</div>
+            <div class="webhook-count-label">calls today</div>
+          </div>
+        </div>
+      </div>
+      <div class="section-title" style="margin-bottom:12px;font-size:13px">Live Trigger Log</div>
+      <div class="webhook-log">
+        <div class="log-header">Recent executions</div>
+        <div class="log-row"><span class="log-time">09:41:03</span><span class="log-event">Lead intake · James Okafor · scored 9.0</span><span class="log-source">Form</span><span class="log-status-ok">200 OK</span></div>
+        <div class="log-row"><span class="log-time">09:38:51</span><span class="log-event">WhatsApp msg · Felix Wagner · routed to pipeline</span><span class="log-source">WhatsApp</span><span class="log-status-ok">200 OK</span></div>
+        <div class="log-row"><span class="log-time">08:22:17</span><span class="log-event">Cal.com booking · Sara Lindqvist · stage updated</span><span class="log-source">Cal.com</span><span class="log-status-ok">200 OK</span></div>
+        <div class="log-row"><span class="log-time">08:05:44</span><span class="log-event">Lead intake · Priya Mehta · scored 6.0</span><span class="log-source">Form</span><span class="log-status-ok">200 OK</span></div>
+        <div class="log-row"><span class="log-time">07:58:12</span><span class="log-event">LinkedIn scrape · 3 new prospects · enrich queued</span><span class="log-source">ScrapingDog</span><span class="log-status-warn">202 Queued</span></div>
+        <div class="log-row"><span class="log-time">07:12:09</span><span class="log-event">Lead intake · Riya Nair · scored 7.5</span><span class="log-source">Form</span><span class="log-status-ok">200 OK</span></div>
+      </div>
+    </div>
+
+    <!-- DATABASE VIEW -->
+    <div class="view" id="view-database">
+      <div class="demo-banner"><div class="demo-banner-dot"></div><div class="demo-banner-text">DEMO BUILD — Schema mirrors real Supabase tables. Real build writes via n8n HTTP nodes on each pipeline event.</div></div>
+      <div class="section-header">
+        <div>
+          <div class="section-title">Supabase Database</div>
+          <div class="section-sub">PostgreSQL · Self-hosted · GDPR-compliant</div>
+        </div>
+        <span style="font-size:10px;color:var(--green);font-family:var(--mono);border:1px solid rgba(71,255,138,0.3);padding:4px 10px;border-radius:4px">● Connected</span>
+      </div>
+      <div class="db-grid">
+        <div class="db-stat"><div class="db-stat-icon" style="background:rgba(74,158,255,0.12)"><svg width="16" height="16" viewBox="0 0 15 15" fill="none"><circle cx="7.5" cy="5" r="3" stroke="var(--blue)" stroke-width="1.3"/><path d="M2 13c0-3.3 2.5-5 5.5-5s5.5 1.7 5.5 5" stroke="var(--blue)" stroke-width="1.3" stroke-linecap="round"/></svg></div><div class="stat-label">Total Rows</div><div class="stat-value" style="font-size:20px">14</div><div class="stat-sub">leads table</div></div>
+        <div class="db-stat"><div class="db-stat-icon" style="background:rgba(71,255,138,0.1)"><svg width="16" height="16" viewBox="0 0 15 15" fill="none"><path d="M1 11L5 7L8 10L12 4L14 6" stroke="var(--green)" stroke-width="1.3" stroke-linecap="round"/></svg></div><div class="stat-label">Last Write</div><div class="stat-value" style="font-size:20px">2m</div><div class="stat-sub">ago via n8n</div></div>
+        <div class="db-stat"><div class="db-stat-icon" style="background:rgba(232,255,71,0.08)"><svg width="16" height="16" viewBox="0 0 15 15" fill="none"><rect x="1" y="3" width="13" height="9" rx="1.5" stroke="var(--accent)" stroke-width="1.3"/><path d="M1 6h13" stroke="var(--accent)" stroke-width="1.3"/></svg></div><div class="stat-label">Tables Active</div><div class="stat-value" style="font-size:20px">4</div><div class="stat-sub">leads · events · clients · logs</div></div>
+      </div>
+      <div class="db-table-list">
+        <div class="db-table-item">
+          <div class="db-table-icon" style="background:rgba(74,158,255,0.12)"><svg width="16" height="16" viewBox="0 0 15 15" fill="none"><circle cx="7.5" cy="5" r="3" stroke="var(--blue)" stroke-width="1.3"/><path d="M2 13c0-3.3 2.5-5 5.5-5s5.5 1.7 5.5 5" stroke="var(--blue)" stroke-width="1.3" stroke-linecap="round"/></svg></div>
+          <div><div class="db-table-name">leads</div><div class="db-table-meta">id · name · email · market · package · score · stage · source · created_at</div></div>
+          <div class="db-table-rows"><div class="db-row-count" style="color:var(--blue)">14</div><div class="db-row-label">rows</div></div>
+        </div>
+        <div class="db-table-item">
+          <div class="db-table-icon" style="background:rgba(168,85,247,0.1)"><svg width="16" height="16" viewBox="0 0 15 15" fill="none"><rect x="1" y="1" width="5" height="5" rx="1" stroke="var(--purple)" stroke-width="1.3"/><rect x="9" y="1" width="5" height="5" rx="1" stroke="var(--purple)" stroke-width="1.3"/><rect x="1" y="9" width="5" height="5" rx="1" stroke="var(--purple)" stroke-width="1.3"/><rect x="9" y="9" width="5" height="5" rx="1" stroke="var(--purple)" stroke-width="1.3" opacity="0.4"/></svg></div>
+          <div><div class="db-table-name">clients</div><div class="db-table-meta">id · lead_id · package · value · build_day · status · delivered_at</div></div>
+          <div class="db-table-rows"><div class="db-row-count" style="color:var(--purple)">1</div><div class="db-row-label">rows</div></div>
+        </div>
+        <div class="db-table-item">
+          <div class="db-table-icon" style="background:rgba(71,255,138,0.08)"><svg width="16" height="16" viewBox="0 0 15 15" fill="none"><path d="M1 11L5 7L8 10L12 4L14 6" stroke="var(--green)" stroke-width="1.3" stroke-linecap="round"/></svg></div>
+          <div><div class="db-table-name">pipeline_events</div><div class="db-table-meta">id · lead_id · event_type · source · timestamp · metadata</div></div>
+          <div class="db-table-rows"><div class="db-row-count" style="color:var(--green)">63</div><div class="db-row-label">rows</div></div>
+        </div>
+        <div class="db-table-item">
+          <div class="db-table-icon" style="background:rgba(255,179,71,0.1)"><svg width="16" height="16" viewBox="0 0 15 15" fill="none"><rect x="1" y="3" width="13" height="9" rx="1.5" stroke="var(--amber)" stroke-width="1.3"/><path d="M1 6h13" stroke="var(--amber)" stroke-width="1.3"/></svg></div>
+          <div><div class="db-table-name">webhook_logs</div><div class="db-table-meta">id · endpoint · payload_hash · status_code · processed_at</div></div>
+          <div class="db-table-rows"><div class="db-row-count" style="color:var(--amber)">127</div><div class="db-row-label">rows</div></div>
+        </div>
+      </div>
+      <div class="section-title" style="font-size:13px;margin-bottom:12px">leads — Recent Records</div>
+      <div class="db-preview">
+        <div class="db-preview-row header"><span>id</span><span>name</span><span>email</span><span>score</span><span>stage</span><span>source</span></div>
+        <div class="db-preview-row"><span style="color:var(--text3)">001</span><span style="color:var(--text);font-weight:600">Mei Lin</span><span style="color:var(--text3)">mei@studypath.ca</span><span style="color:var(--accent)">10.0</span><span><span class="pill pill-prop">Proposal</span></span><span style="color:var(--text3)">form</span></div>
+        <div class="db-preview-row"><span style="color:var(--text3)">002</span><span style="color:var(--text);font-weight:600">James Okafor</span><span style="color:var(--text3)">james@ecomstore.ca</span><span style="color:var(--green)">9.0</span><span><span class="pill pill-new">Inbound</span></span><span style="color:var(--text3)">form</span></div>
+        <div class="db-preview-row"><span style="color:var(--text3)">003</span><span style="color:var(--text);font-weight:600">Sara Lindqvist</span><span style="color:var(--text3)">sara@realty.ca</span><span style="color:var(--green)">9.0</span><span><span class="pill pill-qual">Qualified</span></span><span style="color:var(--text3)">form</span></div>
+        <div class="db-preview-row"><span style="color:var(--text3)">004</span><span style="color:var(--text);font-weight:600">Ahmad Karimi</span><span style="color:var(--text3)">ahmad@healthde.eu</span><span style="color:var(--green)">8.5</span><span><span class="pill pill-close">Won</span></span><span style="color:var(--text3)">cal.com</span></div>
+        <div class="db-preview-row"><span style="color:var(--text3)">005</span><span style="color:var(--text);font-weight:600">Felix Wagner</span><span style="color:var(--text3)">felix@wagnerco.de</span><span style="color:var(--green)">8.0</span><span><span class="pill pill-new">Inbound</span></span><span style="color:var(--text3)">whatsapp</span></div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<script>
+function switchView(v, el){
+  document.querySelectorAll('.view').forEach(e=>e.classList.remove('active'));
+  document.getElementById('view-'+v).classList.add('active');
+  document.querySelectorAll('.nav-item').forEach(e=>e.classList.remove('active'));
+  el.classList.add('active');
+}
+function openLead(name){
+  if(typeof sendPrompt === 'function') sendPrompt('Show me the AI intelligence report for lead: '+name);
+}
+function addLead(){
+  if(typeof sendPrompt === 'function') sendPrompt('Add a new lead to the Spectre Flow CRM pipeline');
+}
+</script>
+</body>
+</html>
