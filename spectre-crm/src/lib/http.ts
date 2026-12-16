@@ -36,6 +36,17 @@ export function route<C = unknown>(handler: (req: NextRequest, ctx: C) => Promis
   }
 }
 
+/**
+ * The demo UI keeps visitor changes in the browser (see lib/store.tsx), so the lead write
+ * endpoints are off unless ALLOW_PUBLIC_WRITES=true. The n8n webhook and admin routes stay
+ * protected by their own secrets.
+ */
+export function requirePublicWrites() {
+  if (process.env.ALLOW_PUBLIC_WRITES !== 'true') {
+    throw new HttpError(403, 'Writes are disabled in demo mode. Use the webhook with its secret.')
+  }
+}
+
 const MAX_BODY_BYTES = 32 * 1024
 
 export async function readJson(req: NextRequest): Promise<unknown> {

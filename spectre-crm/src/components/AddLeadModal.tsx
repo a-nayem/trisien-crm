@@ -2,7 +2,7 @@
 
 import { useState } from 'react'
 import { X } from 'lucide-react'
-import { addLead } from '@/lib/hooks'
+import { useLeadActions } from '@/lib/hooks'
 
 type Props = {
   onClose: () => void
@@ -13,6 +13,7 @@ export default function AddLeadModal({ onClose, onAdded }: Props) {
   const [form, setForm] = useState({
     name: '', email: '', company: '', market: 'CA', package: 'Growth', source: 'Form', notes: ''
   })
+  const { addLead } = useLeadActions()
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState<string | null>(null)
 
@@ -20,7 +21,7 @@ export default function AddLeadModal({ onClose, onAdded }: Props) {
     setLoading(true)
     setError(null)
     try {
-      await addLead(form)
+      addLead(form)
       onAdded()
       onClose()
     } catch (e) {

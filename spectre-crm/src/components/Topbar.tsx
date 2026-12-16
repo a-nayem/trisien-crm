@@ -21,6 +21,9 @@ export default function Topbar() {
           <span className="mono text-[11px] text-[#47ff8a] tracking-[0.06em]">Pipeline Active</span>
         </div>
         <div className="mono text-[11px] text-[#555]">n8n ⟶ Upstash</div>
+        <div className="mono text-[10px] text-[#ffb347] border border-[#ffb347]/30 bg-[#ffb347]/10 rounded px-2 py-1" title="Changes you make are kept in this browser tab only">
+          Sandbox · resets on reload
+        </div>
         <div className="w-[30px] h-[30px] rounded-full bg-[#e8ff47] flex items-center justify-center text-[11px] font-bold text-black">
           SF
         </div>

@@ -1,10 +1,9 @@
 'use client'
 
-import { useState } from 'react'
 import { useParams, useRouter } from 'next/navigation'
 import Topbar from '@/components/Topbar'
 import Sidebar from '@/components/Sidebar'
-import { moveLead, useActivities, useLead } from '@/lib/hooks'
+import { useActivities, useLead, useLeadActions } from '@/lib/hooks'
 import { Stage } from '@/lib/types'
 import { marketFlag, scoreBg, stageColor, timeAgo } from '@/lib/utils'
 import { ArrowLeft, Mail, Building2, Globe, Package, Calendar } from 'lucide-react'
@@ -15,12 +14,9 @@ export default function LeadDetailPage() {
   const router = useRouter()
   const { lead, isLoading } = useLead(id)
   const { activities } = useActivities(id)
-  const [busy, setBusy] = useState(false)
+  const { moveLead } = useLeadActions()
 
-  async function go(stage: Stage) {
-    setBusy(true)
-    try { await moveLead(id, stage) } catch (e) { console.error(e) } finally { setBusy(false) }
-  }
+  const go = (stage: Stage) => moveLead(id, stage)
 
   if (!lead) return (
     <>
@@ -149,7 +145,7 @@ export default function LeadDetailPage() {
                   ] as { label: string; stage: Stage | null; color: string }[]).map(action => (
                     <button
                       key={action.label}
-                      disabled={busy || (action.stage !== null && action.stage === lead.stage)}
+                      disabled={action.stage !== null && action.stage === lead.stage}
                       onClick={() => action.stage && go(action.stage)}
                       className={`w-full py-2.5 px-3 rounded text-[12px] font-bold uppercase tracking-wide transition-colors disabled:opacity-40 ${action.color}`}>
                       {action.label}

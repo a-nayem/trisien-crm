@@ -1,6 +1,6 @@
 import { NextResponse } from 'next/server'
 import { createLead, listLeads } from '@/lib/db'
-import { readJson, rateLimit, route } from '@/lib/http'
+import { readJson, rateLimit, requirePublicWrites, route } from '@/lib/http'
 import { LeadCreateSchema, ListQuerySchema } from '@/lib/schemas'
 import { ensureSeeded } from '@/lib/seed'
 
@@ -13,6 +13,7 @@ export const GET = route(async (req) => {
 })
 
 export const POST = route(async (req) => {
+  requirePublicWrites()
   await rateLimit(req, 'lead-create', 20, '60 s')
   const input = LeadCreateSchema.parse(await readJson(req))
   const { lead } = await createLead(input, {

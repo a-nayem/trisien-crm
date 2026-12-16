@@ -8,7 +8,7 @@ import StatCard from '@/components/StatCard'
 import LeadCard from '@/components/LeadCard'
 import ActivityFeed from '@/components/ActivityFeed'
 import AddLeadModal from '@/components/AddLeadModal'
-import { moveLead, useActivities, useLeads } from '@/lib/hooks'
+import { useActivities, useLeadActions, useLeads } from '@/lib/hooks'
 import { Lead } from '@/lib/types'
 
 const STAGES: { key: Lead['stage']; color: string; bar: string }[] = [
@@ -22,7 +22,7 @@ export default function PipelinePage() {
   const { leads, error, isLoading } = useLeads()
   const { activities } = useActivities()
   const [showModal, setShowModal] = useState(false)
-  const [moveError, setMoveError] = useState<string | null>(null)
+  const { moveLead } = useLeadActions()
 
   const totalValue = leads.filter(l => l.stage !== 'Lost').reduce((s, l) => s + l.value, 0)
   const avgScore = leads.length ? (leads.reduce((s, l) => s + l.ai_score, 0) / leads.length).toFixed(1) : '-'
@@ -32,10 +32,7 @@ export default function PipelinePage() {
     if (!destination) return
     if (source.droppableId === destination.droppableId) return
 
-    setMoveError(null)
-    moveLead(draggableId, destination.droppableId as Lead['stage']).catch(e =>
-      setMoveError(e instanceof Error ? e.message : 'Could not move lead')
-    )
+    moveLead(draggableId, destination.droppableId as Lead['stage'])
   }
 
   return (
@@ -67,9 +64,9 @@ export default function PipelinePage() {
             </button>
           </div>
 
-          {(error || moveError) && (
+          {error && (
             <div className="mono text-[11px] text-[#ff4757] bg-[#ff4757]/10 border border-[#ff4757]/20 rounded px-3 py-2 mb-4">
-              {moveError ?? 'Could not load leads. Check the Upstash connection.'}
+              Could not load the demo leads. Check /api/health for the Upstash connection.
             </div>
           )}
           {isLoading && <div className="mono text-[11px] text-[#555] mb-4">Loading pipeline...</div>}
